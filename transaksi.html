@@ -1,0 +1,55 @@
+<section class="space-y-4">
+  <h2 class="font-semibold text-slate-700">Transaksi</h2>
+
+  <div class="bg-white rounded-2xl p-3 shadow">
+    <div class="flex gap-2">
+      <input v-model="search" placeholder="Cari produk..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+      <select v-model.number="filterKat" class="rounded-xl border border-slate-200 px-3 py-2">
+        <option :value="0">Semua</option>
+        <option v-for="k in kategori" :key="k.id" :value="k.id">{{k.nama}}</option>
+      </select>
+    </div>
+    <div v-if="resultProducts.length" class="mt-2 max-h-48 overflow-auto divide-y">
+      <button v-for="p in resultProducts" :key="p.id" @click="addItem(p)" class="w-full text-left py-2 flex justify-between hover:bg-slate-50">
+        <span>{{p.nama}} <span class="text-xs text-slate-400">({{categoryName(p.kategoriId)}})</span></span>
+        <span class="font-medium">Rp {{fmt(p.harga)}}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow divide-y">
+    <div v-if="items.length===0" class="p-6 text-center text-slate-400">Belum ada item.</div>
+    <div v-for="(it,idx) in items" :key="idx" class="p-3 flex items-center gap-3">
+      <div class="flex-1">
+        <p class="font-medium">{{it.nama}}</p>
+        <p class="text-xs text-slate-500">Rp {{fmt(it.harga)}} ×</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button @click="decQty(idx)" class="px-2 py-1 rounded bg-slate-100">-</button>
+        <input type="number" v-model.number="it.qty" class="w-14 text-center border rounded-lg px-2 py-1">
+        <button @click="incQty(idx)" class="px-2 py-1 rounded bg-slate-100">+</button>
+      </div>
+      <div class="w-24 text-right font-semibold">Rp {{fmt(it.harga*it.qty)}}</div>
+      <button @click="removeItem(idx)" class="text-red-500"><iconify-icon icon="solar:trash-bin-minimalistic-bold"></iconify-icon></button>
+    </div>
+    <div v-if="items.length" class="p-3 flex justify-between font-semibold">
+      <span>Total</span><span>Rp {{fmt(total)}}</span>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <button @click="clearCart" class="flex-1 py-3 rounded-xl border border-slate-200">Bersihkan</button>
+    <button @click="checkout" :disabled="items.length===0" class="flex-1 py-3 rounded-xl bg-indigo-600 text-white disabled:opacity-50">Bayar</button>
+  </div>
+
+  <div>
+    <h3 class="font-semibold text-slate-700 mb-2">Riwayat Hari Ini</h3>
+    <div class="bg-white rounded-2xl shadow divide-y max-h-64 overflow-auto">
+      <div v-if="todayLogs.length===0" class="p-4 text-slate-400 text-center">Belum ada transaksi.</div>
+      <div v-for="t in todayLogs" :key="t.id" class="p-3 flex justify-between">
+        <div class="text-sm">{{ new Date(t.tanggal).toLocaleTimeString() }} - {{ productName(t.produkId) }} × {{t.jumlah}}</div>
+        <div class="font-medium">Rp {{fmt(t.total)}}</div>
+      </div>
+    </div>
+  </div>
+</section>

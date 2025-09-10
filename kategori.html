@@ -1,0 +1,16 @@
+<section class="space-y-4">
+  <h2 class="font-semibold text-slate-700">Kategori</h2>
+
+  <form @submit.prevent="save" class="bg-white rounded-2xl p-3 shadow flex gap-2">
+    <input v-model.trim="form.nama" placeholder="Nama kategori" class="flex-1 rounded-xl border border-slate-200 px-3 py-2">
+    <button class="px-4 rounded-xl bg-indigo-600 text-white">{{ form.id? 'Update':'Tambah' }}</button>
+  </form>
+
+  <div class="bg-white rounded-2xl shadow divide-y">
+    <div v-for="k in daftar" :key="k.id" class="p-3 flex items-center gap-2">
+      <div class="flex-1">{{k.nama}}</div>
+      <button @click="edit(k)" class="px-2 py-1 rounded bg-slate-100">Edit</button>
+      <button @click="hapus(k.id)" class="px-2 py-1 rounded bg-red-100 text-red-600">Hapus</button>
+    </div>
+  </div>
+</section>
